@@ -1,0 +1,7 @@
+{
+  "pythonVersion": "3.12",
+  "typeCheckingMode": "standard",
+  "venvPath": "langchain-tutorial",
+  "venv": ".venv",
+  "include": ["langchain-tutorial/src", "scripts/check_privacy.py"]
+}

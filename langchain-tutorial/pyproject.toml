@@ -1,0 +1,32 @@
+[project]
+name = "langchain-tutorial"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.6",
+    "langchain[anthropic,google-genai,openai]>=1.5.0",
+    "langgraph>=1.2.21",
+    "python-dotenv>=1.2.4",
+    "requests>=2.34.2",
+    "rich>=15.0.0",
+    "ruff>=0.17.5",
+]
+
+[project.scripts]
+langchain-tutorial = "langchain_tutorial:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "ruff>=0.17.5",
+]
+lint = [
+    "ruff>=0.17.5",
+    "pyright>=1.1.414",
+]

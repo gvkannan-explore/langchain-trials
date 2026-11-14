@@ -1,0 +1,3 @@
+{
+  "python.defaultInterpreterPath": "${workspaceFolder}/langchain-tutorial/.venv/bin/python"
+}
