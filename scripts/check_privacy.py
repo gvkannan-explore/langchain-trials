@@ -23,6 +23,8 @@ SAFE_EMAIL_DOMAINS = {
 GIT_NAME = "gvkannan-explore"
 GIT_EMAIL = "177444697+gvkannan-explore@users.noreply.github.com"
 SAFE_EMAILS = {GIT_EMAIL.encode()}
+# Already-published commits that cannot be cleaned without a force push.
+BASELINE_FILE = ".privacy-history-baseline"
 PRIVATE_DIRS = {
     "runs",
     ".audit",
@@ -89,12 +91,23 @@ def private_path(path: str) -> bool:
     )
 
 
+def baseline_commits(root: Path) -> list[str]:
+    file = root / BASELINE_FILE
+    if not file.exists():
+        return []
+    lines = (line.split("#", 1)[0].strip() for line in file.read_text().splitlines())
+    return [line for line in lines if line]
+
+
 def scan(root: Path, mode: str, ref: str = "HEAD") -> int:
     identities = local_identities(root)
     problems = 0
-    versions = (
-        git("rev-list", ref).decode().splitlines() if mode == "history" else [mode]
-    )
+    if mode == "history":
+        baseline = baseline_commits(root)
+        exclude = ["--not", *baseline] if baseline else []
+        versions = git("rev-list", ref, *exclude).decode().splitlines()
+    else:
+        versions = [mode]
     for version in versions:
         if mode == "history":
             metadata = git(

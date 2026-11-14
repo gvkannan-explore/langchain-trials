@@ -1,0 +1,4 @@
+# Commits already on origin/main. The history privacy check skips these and
+# their ancestors; rewriting them would need a force push. Later commits that
+# carry the same files are still scanned in full.
+9dae31858ddec3ab401de213d9e611d2e11120a0

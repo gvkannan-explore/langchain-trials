@@ -90,6 +90,45 @@ class PrivacyTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 1)
 
+    def test_history_baseline_skips_only_published_commits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+
+            def git(*args, **kwargs):
+                return subprocess.run(
+                    ["git", *args], cwd=root, capture_output=True, check=True, **kwargs
+                )
+
+            def commit(name, email, message):
+                (root / "note.txt").write_text(message)
+                git("add", "note.txt")
+                git(
+                    "-c",
+                    f"user.name={name}",
+                    "-c",
+                    f"user.email={email}",
+                    "-c",
+                    "core.hooksPath=/dev/null",
+                    "commit",
+                    "-qm",
+                    message,
+                )
+                return git("rev-parse", "HEAD", text=True).stdout.strip()
+
+            def history():
+                return subprocess.run(
+                    ["python3", str(SCANNER), "history"], cwd=root, capture_output=True
+                ).returncode
+
+            git("init", "-q")
+            published = commit("Sample Person", "person" + "@mail.test", "published")
+            commit(privacy.GIT_NAME, privacy.GIT_EMAIL, "clean")
+            self.assertEqual(history(), 1)
+            (root / privacy.BASELINE_FILE).write_text(f"# published\n{published}\n")
+            self.assertEqual(history(), 0)
+            commit("Sample Person", "person" + "@mail.test", "new work")
+            self.assertEqual(history(), 1)
+
     def test_identity_guard_rejects_environment_overrides(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

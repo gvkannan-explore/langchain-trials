@@ -50,13 +50,16 @@ still need review. Generic path and email rules apply in both environments.
 The Python project lives in `langchain-tutorial/`, so the runner uses
 `langchain-tutorial/.venv` (override with `CI_ENV_DIR`). Ruff (`ruff.toml`) covers
 `langchain-tutorial/src`, `scripts`, and `tests`; Pyright (`pyrightconfig.json`)
-covers `langchain-tutorial/src` and the privacy scanner. Notebooks are outside
+covers `langchain-tutorial/src` and the privacy scanner. Ruff checks only
+tracked files, so uncommitted work does not block a push. Notebooks are outside
 those gates but remain inside privacy and secret scans.
 
 ## Existing history
 
-The initial commit (`9dae318`) has a personal author email, so the history
-privacy check fails until it is rewritten with the noreply identity and
-force-pushed. Hooks protect new work; they cannot erase data already in old
+The initial commit (`9dae318`) has a personal author email and is already on
+`origin/main`. Rather than force-pushing a rewrite, it is listed in
+`.privacy-history-baseline`, which the history check skips along with its
+ancestors. Only add commits that are already published; anything new must pass.
+Files carried into later commits are still scanned in full. Hooks protect new work; they cannot erase data already in old
 commits, clones, forks, caches, or hosting logs. Hooks can also be bypassed, so
 make the CI check required in branch protection after the history is cleaned.

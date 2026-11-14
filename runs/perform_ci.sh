@@ -23,8 +23,13 @@ run_check 'Staged secret scan' bash scripts/check-secrets.sh --staged
 run_check 'History secret scan' bash scripts/check-secrets.sh
 run_check 'Privacy, secret, and size hook regressions' bash scripts/test-secret-hooks.sh
 run_check 'File size boundary regressions' bash scripts/test-staged-file-size.sh
-run_check 'Ruff lint' "$env_dir/bin/ruff" check .
-run_check 'Ruff format' "$env_dir/bin/ruff" format --check .
+# Lint only tracked files so uncommitted work cannot block a push.
+py_files=()
+while IFS= read -r -d '' file; do
+    py_files+=("$file")
+done < <(git ls-files -z -- '*.py')
+run_check 'Ruff lint' "$env_dir/bin/ruff" check "${py_files[@]}"
+run_check 'Ruff format' "$env_dir/bin/ruff" format --check "${py_files[@]}"
 run_check 'Pyright' "$env_dir/bin/pyright" --pythonpath "$env_dir/bin/python"
 run_check 'Offline tests' "$env_dir/bin/python" -m unittest discover -s tests -v
 while IFS= read -r -d '' script; do
